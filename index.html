@@ -25,16 +25,16 @@ header button{min-height:44px;padding:0 12px;border-radius:6px;background:rgba(2
 </style></head><body>
 <div id="splash" aria-hidden="true">
 <style>
-#splash{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:hidden;transition:opacity .25s ease-in}
-#splash.out{opacity:0;pointer-events:none}
+#splash{position:fixed;inset:0;z-index:9;background:#46512f;overflow:hidden}
+#splash.out{pointer-events:none}#splash.out b{opacity:0;transition:opacity .15s;animation:none}
 #splash canvas{position:absolute;inset:0;width:100%;height:100%}
-#splash b{position:absolute;inset:34% 0 auto;text-align:center;font:600 40px/1.1 var(--hf);letter-spacing:-1px;animation:pop .35s .12s cubic-bezier(.2,1.7,.4,1) both}
+#splash b{position:absolute;inset:34% 0 auto;text-align:center;font:600 40px/1.1 var(--hf);letter-spacing:-1px;color:#fbf6e4;text-shadow:0 2px 3px #12160b,0 0 10px #12160b,0 0 22px #12160b;z-index:1;animation:pop .35s .12s cubic-bezier(.2,1.7,.4,1) both}
 @keyframes pop{from{opacity:0;transform:scale(.6) rotate(-5deg)}}
 #rows.in .row{animation:rise .28s cubic-bezier(.2,.8,.3,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
 </style><b>Loose Change</b><canvas></canvas></div>
 <main id="app" class="shut">
-<header><div class="hd"><h1>Loose Change</h1><p id="status" role="status"></p></div><button id="open">Edit list</button></header>
+<header><div class="hd"><h1>Loose Change</h1><p id="status" role="status"></p></div><button id="open">Settings</button></header>
 <style>
 #rows{flex:1;overflow-y:auto;display:flex;flex-direction:column}
 .row{flex:1 0 46px;max-height:76px;width:100%;display:flex;align-items:center;gap:12px;padding:0 16px;border-top:1px solid var(--line);text-align:start}
@@ -66,7 +66,7 @@ header button{min-height:44px;padding:0 12px;border-radius:6px;background:rgba(2
 .e{display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;min-height:52px;border-top:1px solid var(--line)}
 .e .who{flex:1}.e button{min-width:44px;min-height:44px;color:var(--link);font-weight:500;padding:0 10px}.e button:disabled{opacity:.25}
 </style>
-<header><h1>Your currencies</h1><button id="done">Done</button></header>
+<header><h1>Settings</h1><button id="done">Done</button></header>
 <input id="q" type="search" placeholder="Search currencies and crypto" aria-label="Search currencies" autocomplete="off">
 <div id="list"></div>
 <p id="src"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a> · <a href="https://www.coingecko.com" target="_blank" rel="noopener">Powered by CoinGecko</a></p>
@@ -139,22 +139,28 @@ async function crypto(){
 // Ordinary currencies are published once a day; crypto moves all the time, so it refreshes on every open.
 const oldMoney=()=>Date.now()-S.t>24.2*36e5,oldCrypto=()=>hasCrypto()&&Date.now()-S.ct>12e4;
 async function update(m,c){
-  if(busy||!m&&!c)return;busy=true;status("Updating…");
+  if(busy||!m&&!c)return false;busy=true;status("Updating…");
   const res=await Promise.allSettled([m&&money(),c&&crypto()]),bad=res.filter(x=>x.status==="rejected").length;
   save();draw();status();
   if(bad)$("status").textContent=(navigator.onLine?"Couldn't update"+(bad<2&&m&&c?" everything":"")+". ":"Offline. ")+$("status").textContent;
-  busy=false;
+  busy=false;return !bad;
 }
 const auto=()=>update(oldMoney(),oldCrypto());
 addEventListener("online",auto);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)auto()});
 setInterval(()=>{if(!document.hidden)auto()},3e5);
 
+// After a manual update the button rests for a minute.
+let manual=0;
 function drawEdit(){
   const q=$("q").value.trim().toLowerCase(),out=[];
   const row=(c,...bs)=>{const d=el("div","e");d.append(el("span","flag"+(CR[c]?" coin":""),flag(c)),who(c),...bs);return d};
   const btn=(t,l,f,off)=>{const b=el("button","",t);b.setAttribute("aria-label",l);b.disabled=!!off;b.onclick=()=>{f();save();drawEdit();draw()};return b};
-  if(!q){out.push(el("h2","","On your screen"));
+  if(!q){
+    const w=el("span","who","Update rates"),rest=Date.now()-manual<6e4,b=el("button","",busy?"Updating…":rest?"Up to date":"Update");
+    w.append(el("small","",$("status").textContent));b.id="refresh";b.disabled=busy||rest;
+    b.onclick=async()=>{const p=update(true,hasCrypto());drawEdit();if(await p)manual=Date.now();drawEdit();setTimeout(()=>{if(!$("edit").hidden)drawEdit()},61e3)};
+    const d=el("div","e");d.append(w,b);out.push(el("h2","","Rates"),d,el("h2","","On your screen"));
     S.favs.forEach((c,i)=>out.push(row(c,
       btn("↑","Move "+c+" up",()=>{[S.favs[i-1],S.favs[i]]=[c,S.favs[i-1]]},!i),
       btn("Remove","Remove "+c,()=>{S.favs.splice(i,1);if(S.base===c){const v=(S.v??(parseFloat(S.raw)||0))/S.r[c];S.base=S.favs[0];S.v=v*S.r[S.base];S.raw=plain(S.base,S.v);fresh=true}},S.favs.length<2))))}
@@ -179,6 +185,18 @@ const end=()=>{if(over)return;over=true;sp.classList.add("out");const b=$("rows"
 if(!g||matchMedia("(prefers-reduced-motion:reduce)").matches)sp.remove();
 else{
   const W=innerWidth,H=innerHeight,q=Math.min(devicePixelRatio||1,2.5);cv.width=W*q;cv.height=H*q;g.scale(q,q);
+  // Digital camo, one canvas pixel per block, scaled up. On the way out the blocks vanish at random.
+  const B=W<700?8:11,cw=Math.ceil(W/B),ch=Math.ceil(H/B),cn=cw*ch,cam=document.createElement("canvas"),k=cam.getContext("2d");cam.width=cw;cam.height=ch;
+  const field=()=>{const lw=Math.ceil(cw/6)+2,lh=Math.ceil(ch/3.5)+2,rnd=n=>Array.from({length:n},Math.random),L=rnd(lw*lh),Q=rnd((cw/2+1|0)*(ch/2+1|0)+cw),e=t=>t*t*(3-2*t),o=new Float32Array(cn);
+    for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const u=x/6,v=y/3.5,i=u|0,j=v|0,a=e(u-i),b=e(v-j),l=(m,n)=>L[n*lw+m];
+      o[y*cw+x]=(l(i,j)*(1-a)+l(i+1,j)*a)*(1-b)+(l(i,j+1)*(1-a)+l(i+1,j+1)*a)*b+.24*Q[(y>>1)*(cw/2+1|0)+(x>>1)]+.1*Math.random()}
+    return o};
+  const img=k.createImageData(cw,ch),put=(i,c)=>{img.data.set(c,i*4)};
+  for(let i=0;i<cn;i++)put(i,[70,81,47,255]);
+  for(const[c,share]of[[[38,45,27,255],.34],[[90,101,60,255],.24],[[124,116,72,255],.11]]){const f=field(),cut=f.slice().sort()[Math.floor(cn*(1-share))];for(let i=0;i<cn;i++)if(f[i]>cut)put(i,c)}
+  k.putImageData(img,0,0);
+  const order=Array.from({length:cn},(_,i)=>i);for(let i=cn-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}
+  let gone=0,outT=0;
   const metal=[["#f6e09a","#b98a35","#5d4318"],["#eef0ea","#9aa096","#474c45"],["#e8b48a","#a5623a","#4f2a14"]];
   const N=Math.round(Math.min(34,Math.max(18,W/18)));
   const C=["Rp","$","€","฿","₱","¥","£","Rp","$","€"].flatMap((t,i,a)=>[0,1,2,3].map(k=>[a[(i+k*3)%a.length],k])).slice(0,N).map(([t],i)=>({t,m:metal[i%5===1||i%5===3?1:i%5===4?2:0],r:24+Math.random()*14,x:40+Math.random()*(W-80),y:-30-i*13-Math.random()*50,vx:(Math.random()-.5)*260,vy:900,a:Math.random()*6,va:(Math.random()-.5)*9,f:Math.random()*6,vf:9+Math.random()*8}));
@@ -191,17 +209,20 @@ else{
       if(o>0&&a.y>0&&b.y>0){const nx=dx/d,ny=dy/d,v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;a.x-=nx*o/2;a.y-=ny*o/2;b.x+=nx*o/2;b.y+=ny*o/2;
         if(v<0){const k=-v*.68;a.vx-=k*nx;a.vy-=k*ny;b.vx+=k*nx;b.vy+=k*ny}a.vf=b.vf=0;a.va*=.9;b.va*=.9}}
   };
-  const paint=()=>{g.clearRect(0,0,W,H);g.textAlign="center";g.textBaseline="middle";
+  const paint=()=>{g.clearRect(0,0,W,H);
+    if(over){const to=Math.min(cn,Math.ceil(cn*(outT/.32)**1.4));for(;gone<to;gone++)img.data[order[gone]*4+3]=0;k.putImageData(img,0,0)}
+    g.imageSmoothingEnabled=false;g.drawImage(cam,0,0,cw*B,ch*B);sp.style.background="none";g.textAlign="center";g.textBaseline="middle";
     for(const c of C){if(c.y<-c.r)continue;
       if(!c.vf)c.f+=(Math.round(c.f/Math.PI)*Math.PI-c.f)*.25;
       const w=Math.max(.12,Math.abs(Math.cos(c.f))),l=g.createLinearGradient(-c.r,-c.r,c.r,c.r);l.addColorStop(0,c.m[0]);l.addColorStop(1,c.m[1]);
+      g.fillStyle="rgba(10,13,6,.28)";for(const e of[2,5]){g.beginPath();g.ellipse(c.x,c.y+4,c.r*w+e,c.r+e,c.a,0,7);g.fill()}
       g.save();g.translate(c.x,c.y);g.rotate(c.a);g.scale(w,1);
       g.fillStyle=l;g.beginPath();g.arc(0,0,c.r,0,7);g.fill();g.lineWidth=1.5;g.strokeStyle=c.m[2];g.stroke();
       g.globalAlpha=.45;g.beginPath();g.arc(0,0,c.r*.8,0,7);g.stroke();g.globalAlpha=1;
       g.fillStyle=c.m[2];g.font="600 "+c.r*(c.t.length>1?.78:1.02)+"px Inter,system-ui,sans-serif";g.fillText(c.t,0,c.r*.05);g.restore()}};
   let last=0,t=0;
   const tick=n=>{if(!sp.isConnected)return;const d=Math.min(.034,last?(n-last)/1000:.016);last=n;t+=d;
-    if(t>.95)end();
+    if(t>.95)end();if(over)outT+=d;
     for(let i=0;i<4;i++)step(d/4,over);paint();requestAnimationFrame(tick)};
   requestAnimationFrame(tick);
   sp.addEventListener("pointerdown",end);addEventListener("keydown",end,{once:true});
