@@ -24,12 +24,23 @@ header h1{margin:0;flex:1;font:600 19px var(--hf);}
 header button{min-height:44px;padding:0 10px;color:var(--link);font:600 15px var(--hf);}
 .hd h1{font-size:17px;line-height:1.25}
 </style></head><body>
+<div id="splash" aria-hidden="true">
+<style>
+#splash{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:hidden;transition:opacity .25s ease-in}
+#splash.out{opacity:0;pointer-events:none}
+#splash canvas{position:absolute;inset:0;width:100%;height:100%}
+#splash b{position:absolute;inset:34% 0 auto;text-align:center;font:600 40px/1.1 var(--hf);letter-spacing:-1px;animation:pop .35s .12s cubic-bezier(.2,1.7,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-5deg)}}
+#rows.in .row{animation:rise .28s cubic-bezier(.2,.8,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+</style><b>Loose Change</b><canvas></canvas></div>
 <main id="app" class="shut">
 <header><div class="hd"><h1>Loose Change</h1><p id="status" role="status"></p></div><button id="update">Update</button><button id="open">Edit list</button></header>
 <style>
 #rows{flex:1;overflow-y:auto;display:flex;flex-direction:column}
 .row{flex:1 0 46px;max-height:76px;width:100%;display:flex;align-items:center;gap:12px;padding:0 16px;border-top:1px solid var(--line);text-align:start}
 .flag{font-size:26px;line-height:1;width:32px;flex:none;text-align:center}
+.flag.coin{height:30px;width:30px;margin:0 1px;border-radius:50%;background:linear-gradient(135deg,#f6e09a,#b98a35);border:1px solid #5d4318;color:#4a340f;font:600 16px/28px var(--hf)}
 .who{flex:0 1 auto;font:600 16px/1.25 var(--hf)}.who small{display:block;font:400 13px/1.3 var(--hf);letter-spacing:0;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .amt{flex:none;margin-inline-start:auto;text-align:end;font:500 19px var(--nf);font-variant-numeric:tabular-nums;letter-spacing:-.2px;white-space:nowrap}
 .amt.l{font-size:16px}.amt.xl{font-size:13px}
@@ -44,36 +55,40 @@ header button{min-height:44px;padding:0 10px;color:var(--link);font:600 15px var
 #plus{flex:none;min-height:56px;border-top:1px solid var(--line);color:var(--link);font:600 16px var(--hf);padding:0 16px}
 </style>
 <div id="rows"></div>
-<button id="plus">+ Add a currency</button>
+<button id="plus">+ Add currency or crypto</button>
 <div id="pad" aria-label="Keypad" hidden></div>
 </main>
 <section id="edit" hidden>
 <style>
 #list{flex:1;overflow-y:auto;padding-bottom:24px}
-#src{margin:0;padding:10px 16px;font-size:13px;border-top:1px solid var(--line);flex:none}#src a{color:var(--soft)}
+#src{margin:0;padding:10px 16px;font-size:13px;border-top:1px solid var(--line);flex:none}#src{color:var(--soft)}#src a{color:inherit}
 #q{margin:4px 16px 8px;height:46px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--key);flex:none}
 #list h2{font-size:15px;margin:16px 16px 4px;color:var(--soft);font-weight:500}
 .e{display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;min-height:52px;border-top:1px solid var(--line)}
 .e .who{flex:1}.e button{min-width:44px;min-height:44px;color:var(--link);font-weight:500;padding:0 10px}.e button:disabled{opacity:.25}
 </style>
 <header><h1>Your currencies</h1><button id="done">Done</button></header>
-<input id="q" type="search" placeholder="Search to add a currency" aria-label="Search currencies" autocomplete="off">
+<input id="q" type="search" placeholder="Search currencies and crypto" aria-label="Search currencies" autocomplete="off">
 <div id="list"></div>
-<p id="src"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p>
+<p id="src"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a> · <a href="https://www.coingecko.com" target="_blank" rel="noopener">Powered by CoinGecko</a></p>
 </section>
 <script>
 {
 const SEED={t:Date.UTC(2026,11,26,0,2,31),r:Object.fromEntries("USD:1,AED:3.6725,AFN:67.075318,ALL:83.844387,AMD:357.722579,AOA:937.078314,ARS:1629.9277,AUD:1.533599,AWG:1.79,AZN:1.69945,BAM:1.827907,BBD:2,BDT:124.935457,BHD:0.376,BIF:3013.486291,BMD:1,BND:1.298866,BOB:11.678573,BRL:5.648182,BSD:1,BTN:92.946335,BWP:14.76441,BYN:2.999864,BZD:2,CAD:1.434862,CDF:2300.099814,CHF:0.86365,CLP:1014.025762,CNY:6.688591,COP:3427.81749,CRC:442.927867,CUP:24,CVE:103.052982,CZK:22.868637,DJF:177.721,DKK:6.984199,DOP:60.746442,DZD:140.045928,EGP:53.877406,ERN:15,ETB:161.366911,EUR:0.934596,FJD:2.320431,GBP:0.781931,GEL:2.58595,GHS:12.064024,GIP:0.78193,GMD:74.806962,GNF:8942.30669,GTQ:7.649403,GYD:209.534956,HKD:7.838221,HNL:26.828767,HTG:131.245413,HUF:341.985878,IDR:18430.876768,ILS:3.297397,INR:92.946475,IQD:1513.81027,ISK:126.928876,JMD:158.310877,JOD:0.709,JPY:161.894087,KES:129.986304,KGS:87.453139,KHR:4077.956488,KMF:459.789992,KRW:1335.39271,KWD:0.311779,KYD:0.833333,KZT:459.550885,LAK:22394.046456,LBP:89500,LKR:333.242067,LRD:160.954108,LSL:17.73485,LYD:6.545253,MAD:10.288683,MDL:18.760106,MGA:4623.842252,MKD:57.355224,MMK:2096.485309,MNT:3615.538167,MOP:8.073368,MRU:41.058975,MUR:47.45092,MVR:15.437777,MWK:1743.400799,MXN:19.87252,MYR:4.158549,MZN:63.906239,NAD:17.73485,NGN:1395.397551,NIO:36.778926,NOK:9.950373,NPR:148.714136,NZD:1.855426,OMR:0.384497,PAB:1,PEN:3.486381,PGK:4.522502,PHP:64.107086,PKR:276.446054,PLN:4.133168,PYG:6187.508806,QAR:3.64,RON:4.998932,RSD:110.079699,RUB:82.168783,RWF:1483.836611,SAR:3.75,SBD:8.218633,SCR:14.55672,SDG:510.746602,SEK:10.496874,SGD:1.298868,SOS:571.205323,SRD:37.347052,THB:33.938962,TJS:9.255305,TMT:3.499841,TND:3.115838,TOP:2.445216,TRY:51.637824,TTD:6.768143,TWD:33.031364,TZS:2804.75792,UAH:44.885755,UGX:4288.908406,UYU:41.396285,UZS:12065.520342,VND:25963.438202,VUV:122.507585,WST:2.837214,XAF:613.053323,XCD:2.7,XOF:613.053323,XPF:111.526943,YER:236.235464,ZAR:17.734878,ZMW:22.665062".split(",").map(x=>{const[a,b]=x.split(":");return[a,+b]}))};
+// Crypto: units per US dollar, refreshed live from CoinGecko, or once a day from a backup.
+const CR={BTC:["Bitcoin","₿",.0000201200725691],ETH:["Ethereum","Ξ",.0006265232346142],SOL:["Solana","S",.0165562913907285],XRP:["XRP","X",1.2414649286157666],BNB:["BNB","B",.0021296079391784],USDT:["Tether","₮",1.000830689472262],USDC:["USD Coin","$",1],DOGE:["Dogecoin","Ð",20.4960032793605247],ADA:["Cardano","₳",7.8357624196834352],LTC:["Litecoin","Ł",.0237180399411793],LINK:["Chainlink","L",.1269680040629761],AVAX:["Avalanche","A",.1732201628269531],DOT:["Polkadot","D",1.8389113644722324],TON:["Toncoin","T",1.3781697905181918],SUI:["Sui","S",1.7370158068438423],BCH:["Bitcoin Cash","₿",.0053481655792063],XLM:["Stellar","X",8.5997832854612064],SHIB:["Shiba Inu","S",315457.4132492113],POL:["Polygon","P",17.6991150442477876],UNI:["Uniswap","U",.2123457838744612],HBAR:["Hedera","H",21.3995292103573721],PEPE:["Pepe","P",262467.1916010498],AAVE:["Aave","A",.0104384133611691],NEAR:["NEAR","N",.4473072105922347]};
+for(const c in CR)SEED.r[c]=CR[c][2];
 const $=i=>document.getElementById(i),KEY="currency-v1";
-let S={favs:["CAD","CNY","EUR","HKD","IDR","PHP","SGD","THB","USD"],base:"IDR",raw:"9000000",r:SEED.r,t:SEED.t},fresh=true,busy=false;
+let S={favs:["CAD","CNY","EUR","HKD","IDR","PHP","SGD","THB","USD"],base:"IDR",raw:"9000000",r:SEED.r,t:SEED.t,ct:Date.UTC(2026,11,27,9,14)},fresh=true,busy=false;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.favs&&o.favs.length){S={...S,...o,r:{...SEED.r,...o.r}};if(S.t<SEED.t){S.r=SEED.r;S.t=SEED.t}}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 let names;try{names=new Intl.DisplayNames(["en"],{type:"currency"})}catch{}
-const name=c=>{try{return names?names.of(c):c}catch{return c}};
-const flag=c=>c[0]==="X"?"¤":String.fromCodePoint(...[...c.slice(0,2)].map(x=>127397+x.charCodeAt()));
+const name=c=>{if(CR[c])return CR[c][0];try{return names?names.of(c):c}catch{return c}};
+const flag=c=>CR[c]?CR[c][1]:c[0]==="X"?"¤":String.fromCodePoint(...[...c.slice(0,2)].map(x=>127397+x.charCodeAt()));
 const whole=new Set(["IDR","VND","JPY","KRW","LAK","KHR","CLP","PYG","UGX","MMK","GNF","LBP","UZS","XAF","XOF","XPF","RWF","BIF","KMF","DJF","VUV","MGA","TZS"]);
 const commas=raw=>{const[a,b]=raw.split(".");return a.replace(/\B(?=(\d{3})+$)/g,",")+(b===undefined?"":"."+b)};
-const show=(c,v)=>{const d=v&&v<1?4:whole.has(c)&&v>=100?0:2;return v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})};
+const plain=(c,v)=>{const x=v.toFixed(CR[c]?8:whole.has(c)?0:2);return x.includes(".")?x.replace(/\.?0+$/,""):x};
+const show=(c,v)=>{if(v&&(v<.01||CR[c]&&v<1))return v.toLocaleString("en-US",{maximumSignificantDigits:4});if(CR[c]&&v<1000)return v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:4});const d=v&&v<1?4:whole.has(c)&&v>=100?0:2;return v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})};
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 const who=c=>{const w=el("span","who",c);w.append(el("small","",name(c)));return w};
 function draw(){
@@ -81,8 +96,8 @@ function draw(){
   box.replaceChildren(...S.favs.map(c=>{
     const on=c===S.base,b=el("button","row"+(on?" on":"")),t=on?commas(S.raw):show(c,v/S.r[S.base]*S.r[c]);
     b.setAttribute("aria-pressed",on);
-    b.append(el("span","flag",flag(c)),who(c),el("span","amt"+(t.length>19?" xl":t.length>13?" l":""),t));
-    b.onclick=()=>{if(!on){S.v=v/S.r[S.base]*S.r[c];S.raw=String(+S.v.toFixed(whole.has(c)?0:2));S.base=c}fresh=true;save();pad(true);draw();$("rows").children[S.favs.indexOf(c)].scrollIntoView({block:"nearest"})};
+    b.append(el("span","flag"+(CR[c]?" coin":""),flag(c)),who(c),el("span","amt"+(t.length>19?" xl":t.length>13?" l":""),t));
+    b.onclick=()=>{if(!on){S.v=v/S.r[S.base]*S.r[c];S.raw=plain(c,S.v);S.base=c}fresh=true;save();pad(true);draw();$("rows").children[S.favs.indexOf(c)].scrollIntoView({block:"nearest"})};
     return b}));
   box.scrollTop=y;
 }
@@ -95,7 +110,7 @@ function press(k){
   else{
     if(fresh)r="0";
     if(k==="."){if(!r.includes("."))r+="."}
-    else{const n=r==="0"?String(+k):r+k,[a,b=""]=n.split(".");if(a.length<=15&&b.length<=4)r=n}
+    else{const n=r==="0"?String(+k):r+k,[a,b=""]=n.split(".");if(a.length<=15&&b.length<=(CR[S.base]?8:4))r=n}
   }
   fresh=false;S.raw=r;S.v=null;save();draw();
 }
@@ -103,48 +118,98 @@ const label={"⌫":"Delete",C:"Clear"};
 $("pad").append(...["7","8","9","⌫","4","5","6","C","1","2","3",".","0","000","Done"].map(k=>{const b=el("button",k==="Done"?"t":"",k);if(label[k])b.setAttribute("aria-label",label[k]);if(k==="000")b.style.gridColumn="span 2";b.onclick=()=>press(k);return b}));
 addEventListener("keydown",e=>{if(!$("edit").hidden||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==="Enter"&&!$("pad").hidden){e.preventDefault();return pad(false)}const k=e.key==="Backspace"?"⌫":e.key==="Escape"?"C":e.key;if(/^[\d.⌫C]$/.test(k)){e.preventDefault();pad(true);press(k)}});
 
-const status=m=>{$("status").textContent=m||"Rates from "+new Date(S.t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})};
-async function viaWeb(){
+const when=t=>new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}),hasCrypto=()=>S.favs.some(c=>CR[c]);
+const status=m=>{const day=new Date(S.t).toLocaleDateString("en-GB",{day:"numeric",month:"short"});$("status").textContent=m||(hasCrypto()?"Rates "+day+" · Crypto "+(Date.now()-S.ct<72e6?new Date(S.ct).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):new Date(S.ct).toLocaleDateString("en-GB",{day:"numeric",month:"short"})):"Rates from "+when(S.t))};
+async function getJSON(u){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
-  try{const j=await(await fetch("https://open.er-api.com/v6/latest/USD",{signal:c.signal})).json();if(j.result!=="success")throw 0;
-    for(const k in j.rates)if(S.r[k]&&j.rates[k]>0)S.r[k]=j.rates[k];
-    S.t=j.time_last_update_unix*1000;return true}finally{clearTimeout(t)}
+  try{return await(await fetch(u,{signal:c.signal})).json()}finally{clearTimeout(t)}
 }
-async function update(){
-  if(busy)return;busy=true;$("update").disabled=true;status("Updating…");
-  const old=S.t;let ok=false;
-  try{ok=await viaWeb()}catch{}
-  if(ok)save();
-  draw();status();
-  if(!ok)$("status").textContent=(navigator.onLine?"Couldn't update. ":"Offline. ")+$("status").textContent;
-  else if(S.t===old)$("status").textContent="Already the latest. "+$("status").textContent;
+async function money(){
+  const j=await getJSON("https://open.er-api.com/v6/latest/USD");if(j.result!=="success")throw 0;
+  for(const k in j.rates)if(S.r[k]&&!CR[k]&&j.rates[k]>0)S.r[k]=j.rates[k];
+  S.t=j.time_last_update_unix*1000;
+}
+const GECKO={BTC:"bitcoin",ETH:"ethereum",SOL:"solana",XRP:"ripple",BNB:"binancecoin",USDT:"tether",USDC:"usd-coin",DOGE:"dogecoin",ADA:"cardano",LTC:"litecoin",LINK:"chainlink",AVAX:"avalanche-2",DOT:"polkadot",TON:"the-open-network",SUI:"sui",BCH:"bitcoin-cash",XLM:"stellar",SHIB:"shiba-inu",POL:"polygon-ecosystem-token",UNI:"uniswap",HBAR:"hedera-hashgraph",PEPE:"pepe",AAVE:"aave",NEAR:"near"};
+async function crypto(){
+  let get,t=Date.now(),n=0;
+  try{const j=await getJSON("https://api.coingecko.com/api/v3/simple/price?vs_currencies=usd&precision=full&ids="+Object.values(GECKO).join());if(!(j.bitcoin.usd>0))throw 0;get=c=>1/j[GECKO[c]]?.usd}
+  catch{const j=await getJSON("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json");t=Date.parse(j.date+"T00:00:00Z");if(!(t>S.ct))throw 0;get=c=>j.usd[c.toLowerCase()]}
+  for(const c in CR){const v=get(c);if(v>0&&isFinite(v)){S.r[c]=v;n++}}
+  if(!n)throw 0;S.ct=t;
+}
+// Ordinary currencies are published once a day; crypto moves all the time, so it refreshes on every open.
+const oldMoney=()=>Date.now()-S.t>24.2*36e5,oldCrypto=()=>hasCrypto()&&Date.now()-S.ct>12e4;
+async function update(m=true,c=hasCrypto()){
+  if(busy||!m&&!c)return;busy=true;$("update").disabled=true;status("Updating…");
+  const old=S.t,res=await Promise.allSettled([m&&money(),c&&crypto()]),bad=res.filter(x=>x.status==="rejected").length;
+  save();draw();status();
+  if(bad)$("status").textContent=(navigator.onLine?"Couldn't update"+(bad<2&&m&&c?" everything":"")+". ":"Offline. ")+$("status").textContent;
+  else if(m&&!c&&S.t===old)$("status").textContent="Already the latest. "+$("status").textContent;
   busy=false;$("update").disabled=false;
 }
-// The source publishes new rates once a day, so only look when a new set should exist.
-const auto=()=>{if(Date.now()-S.t>24.2*36e5)update()};
+const auto=()=>update(oldMoney(),oldCrypto());
 addEventListener("online",auto);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)auto()});
-$("update").onclick=update;
+$("update").onclick=()=>update();
 
 function drawEdit(){
   const q=$("q").value.trim().toLowerCase(),out=[];
-  const row=(c,...bs)=>{const d=el("div","e");d.append(el("span","flag",flag(c)),who(c),...bs);return d};
+  const row=(c,...bs)=>{const d=el("div","e");d.append(el("span","flag"+(CR[c]?" coin":""),flag(c)),who(c),...bs);return d};
   const btn=(t,l,f,off)=>{const b=el("button","",t);b.setAttribute("aria-label",l);b.disabled=!!off;b.onclick=()=>{f();save();drawEdit();draw()};return b};
   if(!q){out.push(el("h2","","On your screen"));
     S.favs.forEach((c,i)=>out.push(row(c,
       btn("↑","Move "+c+" up",()=>{[S.favs[i-1],S.favs[i]]=[c,S.favs[i-1]]},!i),
-      btn("Remove","Remove "+c,()=>{S.favs.splice(i,1);if(S.base===c){const v=(S.v??(parseFloat(S.raw)||0))/S.r[c];S.base=S.favs[0];S.v=v*S.r[S.base];S.raw=String(+S.v.toFixed(2));fresh=true}},S.favs.length<2))))}
-  out.push(el("h2","",q?"Matches":"Add more"));
-  const m=Object.keys(S.r).filter(c=>!S.favs.includes(c)&&(!q||(c+" "+name(c)).toLowerCase().includes(q))).sort();
-  out.push(...m.map(c=>row(c,btn("Add","Add "+c,()=>{S.favs.push(c);$("q").value=""}))));
+      btn("Remove","Remove "+c,()=>{S.favs.splice(i,1);if(S.base===c){const v=(S.v??(parseFloat(S.raw)||0))/S.r[c];S.base=S.favs[0];S.v=v*S.r[S.base];S.raw=plain(S.base,S.v);fresh=true}},S.favs.length<2))))}
+  const m=Object.keys(S.r).filter(c=>!S.favs.includes(c)&&(!q||(c+" "+name(c)+(CR[c]?" crypto":"")).toLowerCase().includes(q)));
+  const add=c=>row(c,btn("Add","Add "+c,()=>{S.favs.push(c);$("q").value=""}));
+  const cr=Object.keys(CR).filter(c=>m.includes(c)),mo=m.filter(c=>!CR[c]).sort();
+  if(cr.length)out.push(el("h2","","Add crypto"),...cr.map(add));
+  if(mo.length)out.push(el("h2","","Add a currency"),...mo.map(add));
   if(!m.length)out.push(el("h2","","Nothing to add by that name"));
   const y=$("list").scrollTop;$("list").replaceChildren(...out);$("list").scrollTop=q?0:y;
 }
 $("q").oninput=drawEdit;
 $("plus").onclick=$("open").onclick=()=>{$("app").hidden=true;$("edit").hidden=false;$("q").value="";drawEdit();history.pushState({edit:1},"")};
 $("done").onclick=()=>history.back();
-addEventListener("popstate",()=>{$("edit").hidden=true;$("app").hidden=false;draw()});
+addEventListener("popstate",()=>{$("edit").hidden=true;$("app").hidden=false;draw();status();auto()});
 draw();status();
+// Opening animation: coins drop in and pile up, then fall away. Plays on a fresh launch; a tap skips it.
+{
+const sp=$("splash"),cv=sp.querySelector("canvas"),g=cv.getContext("2d");
+let over=false;
+const end=()=>{if(over)return;over=true;sp.classList.add("out");const b=$("rows");b.classList.add("in");[...b.children].forEach((e,i)=>e.style.animationDelay=i*18+"ms");setTimeout(()=>{sp.remove();b.classList.remove("in")},500)};
+if(!g||matchMedia("(prefers-reduced-motion:reduce)").matches)sp.remove();
+else{
+  const W=innerWidth,H=innerHeight,q=Math.min(devicePixelRatio||1,2.5);cv.width=W*q;cv.height=H*q;g.scale(q,q);
+  const metal=[["#f6e09a","#b98a35","#5d4318"],["#eef0ea","#9aa096","#474c45"],["#e8b48a","#a5623a","#4f2a14"]];
+  const N=Math.round(Math.min(34,Math.max(18,W/18)));
+  const C=["Rp","$","€","฿","₱","¥","£","Rp","$","€"].flatMap((t,i,a)=>[0,1,2,3].map(k=>[a[(i+k*3)%a.length],k])).slice(0,N).map(([t],i)=>({t,m:metal[i%5===1||i%5===3?1:i%5===4?2:0],r:24+Math.random()*14,x:40+Math.random()*(W-80),y:-30-i*13-Math.random()*50,vx:(Math.random()-.5)*260,vy:900,a:Math.random()*6,va:(Math.random()-.5)*9,f:Math.random()*6,vf:9+Math.random()*8}));
+  const step=(h,open)=>{
+    for(const c of C){c.vy+=(over?6000:4200)*h;c.x+=c.vx*h;c.y+=c.vy*h;c.a+=c.va*h;
+      if(c.vf){c.f+=c.vf*h}
+      if(c.x<c.r){c.x=c.r;c.vx=Math.abs(c.vx)*.6}if(c.x>W-c.r){c.x=W-c.r;c.vx=-Math.abs(c.vx)*.6}
+      if(!open&&c.y>H-c.r){c.y=H-c.r;c.vy*=-.42;c.vx*=.9;c.va=c.vx/c.r;c.vf=0}}
+    if(!open)for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const a=C[i],b=C[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;
+      if(o>0&&a.y>0&&b.y>0){const nx=dx/d,ny=dy/d,v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;a.x-=nx*o/2;a.y-=ny*o/2;b.x+=nx*o/2;b.y+=ny*o/2;
+        if(v<0){const k=-v*.68;a.vx-=k*nx;a.vy-=k*ny;b.vx+=k*nx;b.vy+=k*ny}a.vf=b.vf=0;a.va*=.9;b.va*=.9}}
+  };
+  const paint=()=>{g.clearRect(0,0,W,H);g.textAlign="center";g.textBaseline="middle";
+    for(const c of C){if(c.y<-c.r)continue;
+      if(!c.vf)c.f+=(Math.round(c.f/Math.PI)*Math.PI-c.f)*.25;
+      const w=Math.max(.12,Math.abs(Math.cos(c.f))),l=g.createLinearGradient(-c.r,-c.r,c.r,c.r);l.addColorStop(0,c.m[0]);l.addColorStop(1,c.m[1]);
+      g.save();g.translate(c.x,c.y);g.rotate(c.a);g.scale(w,1);
+      g.fillStyle=l;g.beginPath();g.arc(0,0,c.r,0,7);g.fill();g.lineWidth=1.5;g.strokeStyle=c.m[2];g.stroke();
+      g.globalAlpha=.45;g.beginPath();g.arc(0,0,c.r*.8,0,7);g.stroke();g.globalAlpha=1;
+      g.fillStyle=c.m[2];g.font="600 "+c.r*(c.t.length>1?.78:1.02)+"px Inter,system-ui,sans-serif";g.fillText(c.t,0,c.r*.05);g.restore()}};
+  let last=0,t=0;
+  const tick=n=>{if(!sp.isConnected)return;const d=Math.min(.034,last?(n-last)/1000:.016);last=n;t+=d;
+    if(t>.95)end();
+    for(let i=0;i<4;i++)step(d/4,over);paint();requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+  sp.addEventListener("pointerdown",end);addEventListener("keydown",end,{once:true});
+  setTimeout(end,1800);
+}
+}
 auto();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
