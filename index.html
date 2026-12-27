@@ -34,7 +34,7 @@ header button{min-height:44px;padding:0 12px;border-radius:6px;background:rgba(2
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
 </style><b>Loose Change</b><canvas></canvas></div>
 <main id="app" class="shut">
-<header><div class="hd"><h1>Loose Change</h1><p id="status" role="status"></p></div><button id="update">Update</button><button id="open">Edit list</button></header>
+<header><div class="hd"><h1>Loose Change</h1><p id="status" role="status"></p></div><button id="open">Edit list</button></header>
 <style>
 #rows{flex:1;overflow-y:auto;display:flex;flex-direction:column}
 .row{flex:1 0 46px;max-height:76px;width:100%;display:flex;align-items:center;gap:12px;padding:0 16px;border-top:1px solid var(--line);text-align:start}
@@ -138,18 +138,17 @@ async function crypto(){
 }
 // Ordinary currencies are published once a day; crypto moves all the time, so it refreshes on every open.
 const oldMoney=()=>Date.now()-S.t>24.2*36e5,oldCrypto=()=>hasCrypto()&&Date.now()-S.ct>12e4;
-async function update(m=true,c=hasCrypto()){
-  if(busy||!m&&!c)return;busy=true;$("update").disabled=true;status("Updating…");
-  const old=S.t,res=await Promise.allSettled([m&&money(),c&&crypto()]),bad=res.filter(x=>x.status==="rejected").length;
+async function update(m,c){
+  if(busy||!m&&!c)return;busy=true;status("Updating…");
+  const res=await Promise.allSettled([m&&money(),c&&crypto()]),bad=res.filter(x=>x.status==="rejected").length;
   save();draw();status();
   if(bad)$("status").textContent=(navigator.onLine?"Couldn't update"+(bad<2&&m&&c?" everything":"")+". ":"Offline. ")+$("status").textContent;
-  else if(m&&!c&&S.t===old)$("status").textContent="Already the latest. "+$("status").textContent;
-  busy=false;$("update").disabled=false;
+  busy=false;
 }
 const auto=()=>update(oldMoney(),oldCrypto());
 addEventListener("online",auto);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)auto()});
-$("update").onclick=()=>update();
+setInterval(()=>{if(!document.hidden)auto()},3e5);
 
 function drawEdit(){
   const q=$("q").value.trim().toLowerCase(),out=[];
