@@ -1,5 +1,11 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Loose Change</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="app-version" content="28 Dec 2026, 1">
+<script>
+// Launch check: notes each opening and whether anything reached the screen. Kept on this phone only.
+try{const K="lc-launch",L=JSON.parse(localStorage.getItem(K)||"[]").slice(-19),me={t:Date.now(),a:Math.round(performance.now()),v:document.visibilityState,w:innerWidth};L.push(me);
+const put=()=>{try{localStorage.setItem(K,JSON.stringify(L))}catch{}};put();
+new PerformanceObserver(l=>{if(!me.p){me.p=Math.round(l.getEntries()[0].startTime);put()}}).observe({type:"paint",buffered:true})}catch{}
+</script><title>Loose Change</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#262d1b">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -27,7 +33,7 @@ header button{min-height:44px;padding:0 12px;border-radius:6px;background:rgba(2
 <style>
 #splash{position:fixed;inset:0;z-index:9;background:#46512f;overflow:hidden}
 @keyframes bail{to{visibility:hidden}}
-#splash{animation:bail 0s 2.4s forwards}
+#splash{animation:bail 0s 3.2s forwards}
 #splash.out{pointer-events:none}#splash.out b{opacity:0;transition:opacity .15s;animation:none}
 #splash canvas{position:absolute;inset:0;width:100%;height:100%}
 #splash b{position:absolute;inset:34% 0 auto;text-align:center;font:600 40px/1.1 var(--hf);letter-spacing:-1px;color:#fbf6e4;text-shadow:0 2px 3px #12160b,0 0 10px #12160b,0 0 22px #12160b;z-index:1;animation:pop .35s .12s cubic-bezier(.2,1.7,.4,1) both}
@@ -35,7 +41,7 @@ header button{min-height:44px;padding:0 12px;border-radius:6px;background:rgba(2
 #rows.in .row{animation:rise .28s cubic-bezier(.2,.8,.3,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
 </style><b>Loose Change</b><canvas></canvas></div>
-<script>setTimeout(()=>{const e=document.getElementById("splash");if(e)e.remove()},2300)</script>
+<script>setTimeout(()=>{const e=document.getElementById("splash");if(e)e.remove()},3000)</script>
 <main id="app" class="shut">
 <header><div class="hd"><h1>Loose Change</h1><p id="status" role="status"></p></div><button id="open">Settings</button></header>
 <style>
@@ -63,6 +69,7 @@ header button{min-height:44px;padding:0 12px;border-radius:6px;background:rgba(2
 <section id="edit" hidden>
 <style>
 #list{flex:1;overflow-y:auto;padding-bottom:24px}
+.about{margin:20px 16px 0;font-size:13px;color:var(--soft)}
 #src{margin:0;padding:10px 16px;font-size:13px;border-top:1px solid var(--line);flex:none}#src{color:var(--soft)}#src a{color:inherit}
 #q{margin:12px 16px 8px;height:46px;padding:0 14px;border-radius:4px;border:1px solid var(--line);background:var(--key);flex:none}
 #list h2{font-size:15px;margin:16px 16px 4px;color:var(--soft);font-weight:500}
@@ -173,6 +180,9 @@ function drawEdit(){
   if(cr.length)out.push(el("h2","","Add crypto"),...cr.map(add));
   if(mo.length)out.push(el("h2","","Add a currency"),...mo.map(add));
   if(!m.length)out.push(el("h2","","Nothing to add by that name"));
+  if(!q){let L=[];try{L=JSON.parse(localStorage.getItem("lc-launch")||"[]")}catch{}
+    const bad=L.filter(x=>!x.p),ms=L.filter(x=>x.p).map(x=>x.p).sort((a,b)=>a-b),d=el("p","about","Version "+document.querySelector("meta[name=app-version]").content+". Last "+L.length+" openings: "+(L.length-bad.length)+" fine"+(ms.length?" (usually "+(ms[ms.length>>1]/1000).toFixed(1)+" s)":"")+(bad.length?", "+bad.length+" stuck, latest "+when(bad[bad.length-1].t):"")+".");
+    out.push(d)}
   const y=$("list").scrollTop;$("list").replaceChildren(...out);$("list").scrollTop=q?0:y;
 }
 $("q").oninput=drawEdit;
@@ -188,7 +198,7 @@ const end=()=>{if(over)return;over=true;if(!painted)sp.remove();sp.classList.add
 if(!g||matchMedia("(prefers-reduced-motion:reduce)").matches)sp.remove();
 else{
 sp.addEventListener("pointerdown",end);addEventListener("keydown",end,{once:true});
-setTimeout(end,1800);
+setTimeout(end,2600);
 // Android can report a zero-sized window for a moment at launch: wait for the real size, and never let the intro block the app.
 const begin=()=>{if(over)return;if(innerWidth<50||innerHeight<50)return void(tries++<20?setTimeout(begin,25):end());try{run()}catch{end();sp.remove()}};
 const run=()=>{
@@ -234,10 +244,20 @@ const run=()=>{
     for(let i=0;i<4;i++)step(d/4,over);paint();painted=true;requestAnimationFrame(tick)}catch{end();sp.remove()}};
   requestAnimationFrame(tick);
 };
-begin();
+const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(begin,0)));
+if(document.readyState==="complete")go();else addEventListener("load",go);
 }
 }
 auto();
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker"in navigator){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+  // Once the app is open and settled, save the newest version for next time.
+  setTimeout(async()=>{try{
+    const r=await fetch("./?fresh="+Date.now(),{cache:"no-store"});if(!r.ok||r.redirected)return;
+    const t=await r.text();if(!t.includes('name="app-version"')||!t.trimEnd().endsWith("</html>"))return;
+    const c=await caches.open("currency-v2"),old=await c.match("./");if(old&&await old.text()===t)return;
+    await c.put("./",new Response(t,{headers:{"content-type":"text/html; charset=utf-8"}}));
+  }catch{}},4000);
+}
 }
 </script></body></html>
